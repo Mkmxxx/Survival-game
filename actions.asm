@@ -6,6 +6,52 @@
 .equ    water, 4
 
 
+// reduce hunger and thirst when performing action
+.global reduceStats
+reduceStats:
+    stp x19, x20, [sp, -16]!
+    stp x21, x30, [sp, -16]!
+
+    mov w19, w0     // save food cost
+    mov w20, w1     // save water cost
+
+    // decrease food
+    bl getFood
+    sub w0, w0, w19
+    cmp w0, 0
+    b.ge reduce_food_checked
+    mov w0, 0   //prevent negative food
+
+reduce_food_checked:
+    bl setFood
+
+    // decrease water
+    bl getWater
+    sub w0, w0, w20
+    cmp w0, 0
+    b.ge reduce_water_checked
+    mov w0, 0   //prevent negative water
+
+reduce_water_checked:
+    bl setWater
+
+    //print updated food
+    bl getFood
+    mov w1, w0
+    ldr x0, =foodString
+    bl printf
+
+    //print updated water
+    bl getWater
+    mov w1, w0
+    ldr x0, =waterString
+    bl printf
+
+    mov w0, 0
+    ldp x21, x30, [sp], 16
+    ldp x19, x20, [sp], 16
+    ret
+
 // action for hunting
 .global hunt
 hunt:
@@ -22,9 +68,14 @@ hunt:
     sub w0, w19, 15
     bl setEnergy
 
+    // decrease food and water
+    mov w0, 5
+    mov w1, 5
+    bl reduceStats
+
     // gain 3 meat
     mov w0, raw_meat
-    mov w1, 2
+    mov w1, 3
     bl add_inventory
 
     mov w0, 0
@@ -47,11 +98,32 @@ hunt_low_energy:
 hunt_health_checked:
     bl setHealth
 
+    //print updated health
+    bl getHealth
+    mov w1, w0
+    ldr x0, =healthString
+    bl printf
+
+    //print updated energy
+    bl getEnergy
+    mov w1, w0
+    ldr x0, =energyString
+    bl printf
+
+    bl getHealth
+    cmp w0, 0
+    b.eq hunt_dead
+
     // gain 1 meat
     mov w0, raw_meat
     mov w1, 1
     bl add_inventory
     mov w0, 0
+    b hunt_end
+
+hunt_dead
+    mov w0, -1
+    b hunt_end
 
 hunt_end:
     ldp x19, x30, [sp], 16
@@ -71,6 +143,22 @@ gatherWater:
     sub w0, w19, 10
     bl setEnergy
 
+    //add 2 water to inventory
+    mov w0, water
+    mov w1, 2
+    bl add_inventory
+
+    //decrease food
+    mov w0, 3
+    mov w1, 0
+    bl reduceStats
+
+    //print updated energy
+    bl getEnergy
+    mov w1, w0
+    ldr x0, =energyString
+    bl printf
+
     // add 25 water
     bl getWater
     add w0, w0, 25
@@ -82,11 +170,18 @@ gatherWater:
 gatherWater_limit_checked:
     bl setWater
 
+    //print final water
+    bl getWater
+    mov w1, w0
+    ldr x0, =waterString
+    bl printf
+
     mov w0, 0
     b gatherWater_end
 
 gatherWater_low_energy:
     mov w0, -1
+    b gatherWater_end
     \\ error here, this does nothing
 
 gatherWater_end:
@@ -128,6 +223,7 @@ eat_health_checked:
 
 eat_no_food:
     mov w0, -1
+    b eat_end
     // error, does nothing
 
 eat_end:
@@ -164,6 +260,7 @@ drink_health_checked:
 
 drink_no_water:
     mov w0, -1
+    b drink_end
     // error, does nothing
 
 drink_end:
@@ -187,21 +284,33 @@ explore:
     sub w0, w19, 20
     bl setEnergy
 
-    // collect 2 wood
+    // collect 3 wood
     mov w0, wood
-    mov w1, 2
+    mov w1, 3
     bl add_inventory
 
-    // collect 2 berries
+    // collect 3 berries
     mov w0, berries
-    mov w1, 2
+    mov w1, 3
     bl add_inventory
+
+    //decrease food and water
+    mov w0, 10
+    mov w1, 10
+    bl reduceStats
+
+    // print updated energy
+    bl getEnergy
+    mov w1, w0
+    ldr x0, =energyString
+    bl printf
 
     mov w0, 0
     b explore_end
 
 explore_low_energy:
     mov w0, -1
+    b explore_end
     // error, does nothing
 
 explore_end:
@@ -241,11 +350,29 @@ buildShelter:
 build_shelter_limit_checked:
     bl setShelter
 
+    //decrease hunger and thirst
+    mov w0, 10
+    mov w1, 10
+    bl reduceStats
+
+    //print updated energy
+    bl getEnergy
+    mov w1, w0
+    ldr x0, =energyString
+    bl printf
+
+    //print updated shelter
+    bl getShelter
+    mov w1, w0
+    ldr x0, =shelterString
+    bl printf
+
     mov w0, 0
     b build_end
 
 build_no_resources:
     mov w0, -1
+    b build_end
     // error, does nothing
 
 build_end:
