@@ -8,24 +8,18 @@
 .global thirst
 .global shelter
 .global energy
-.global strength
-.global speed
 
 health: .word 100
 hunger: .word 100
 thirst: .word 100
 shelter: .word 0
 energy: .word 100
-strength: .word 100
-speed: .word 100
 
 healthString: .string "Health is %d\n"
 foodString: .string "Hunger is %d\n"
 waterString: .string "Thirst is %d\n"
 shelterString: .string "Shelter is %d\n"
 energyString: .string "Energy is %d\n"
-strengthString: .string "Strength is %d\n"
-speedString: .string "Speed is %d\n"
 
 .balign 4
 .text
@@ -39,18 +33,12 @@ speedString: .string "Speed is %d\n"
 .global setShelter
 .global getEnergy
 .global setEnergy
-.global getStrength
-.global setStrength
-.global getSpeed
-.global setSpeed
 
 .global printHealth
 .global printFood
 .global printWater
 .global printShelter
 .global printEnergy
-.global printStrength
-.global printSpeed
 // getters and setters for global variables
 
 getHealth:
@@ -103,26 +91,6 @@ ldr x1, =energy
 str w0,[x1]
 ret
 
-getStrength:
-ldr x1,=strength
-ldr w0,[x1]
-ret
-
-setStrength:
-ldr x1, =strength
-str w0,[x1]
-ret
-
-getSpeed:
-ldr x1,=speed
-ldr w0,[x1]
-ret
-
-setSpeed:
-ldr x1, =speed
-str w0,[x1]
-ret
-
 // print the variables
 
 printHealth:
@@ -170,26 +138,6 @@ str x30, [sp, -16]!
 bl getEnergy
 mov w1,w0
 ldr x0,=energyString
-bl printf
-ldr x30, [sp], 16
-mov w0,0
-ret
-
-printStrength:
-str x30, [sp, -16]!
-bl getStrength
-mov w1,w0
-ldr x0,=strengthString
-bl printf
-ldr x30, [sp], 16
-mov w0,0
-ret
-
-printSpeed:
-str x30, [sp, -16]!
-bl getSpeed
-mov w1,w0
-ldr x0,=speedString
 bl printf
 ldr x30, [sp], 16
 mov w0,0
