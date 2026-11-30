@@ -4,24 +4,24 @@
 // global variables for all stats
 
 .global health
-.global food
-.global water
+.global hunger
+.global thirst
 .global shelter
 .global energy
 .global strength
 .global speed
 
 health: .word 100
-food: .word 100
-water: .word 100
+hunger: .word 100
+thirst: .word 100
 shelter: .word 0
 energy: .word 100
 strength: .word 100
 speed: .word 100
 
 healthString: .string "Health is %d\n"
-foodString: .string "Food is %d\n"
-waterString: .string "Water is %d\n"
+foodString: .string "Hunger is %d\n"
+waterString: .string "Thirst is %d\n"
 shelterString: .string "Shelter is %d\n"
 energyString: .string "Energy is %d\n"
 strengthString: .string "Strength is %d\n"
@@ -64,22 +64,22 @@ str w0,[x1]
 ret
 
 getFood:
-ldr x1,=food
+ldr x1,=hunger
 ldr w0,[x1]
 ret
 
 setFood:
-ldr x1, =food
+ldr x1, =hunger
 str w0,[x1]
 ret
 
 getWater:
-ldr x1,=water
+ldr x1,=thirst
 ldr w0,[x1]
 ret
 
 setWater:
-ldr x1, =water
+ldr x1, =thirst
 str w0,[x1]
 ret
 
