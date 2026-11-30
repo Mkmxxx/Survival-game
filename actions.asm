@@ -142,18 +142,7 @@ gatherWater:
     mov w1, w0
     ldr x0, =energyString
     bl printf
-
-    // add 25 water
-    bl getWater
-    add w0, w0, 25
-    cmp w0, 100
-    b.le gatherWater_limit_checked
-    mov w0, 100
-    b gatherWater_limit_checked
-
-gatherWater_limit_checked:
-    bl setWater
-
+    
     //print final water
     bl getWater
     mov w1, w0
