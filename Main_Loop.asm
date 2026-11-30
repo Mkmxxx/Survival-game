@@ -1,5 +1,5 @@
 .data
-print_actions: .string "Choose an action:\n\n(1) Hunt\n(2) Gather water\n(3) Eat\n(4) Drink water\n(5) Explore\n(6) Build shelter\n(7) Sleep\n(8) Cook\n"
+print_actions: .string "Choose an action:\n\n(1) Hunt\n(2) Gather water\n(3) Eat\n(4) Drink water\n(5) Explore\n(6) Build shelter\n(7) Sleep\n(8) Cook\n(9) Quit\n"
 input: .string "%d"
 number: .word 0
 print_bad_action: .string "The action chosen could not be executed.\n"
@@ -57,6 +57,8 @@ actions_loop:
     b.eq sleeping
     cmp w5,8
     b.eq cooking
+    cmp w5,9
+    b.eq quit
     b bad_action
 
 hunting:
@@ -103,6 +105,8 @@ cooking:
     b.ne bad_action
     add x21,x21,1
     b actions_loop
+quit:
+    b end_game
 
 bad_action:
     ldr x0,=print_bad_action
