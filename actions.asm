@@ -35,17 +35,8 @@ reduce_food_checked:
 reduce_water_checked:
     bl setWater
 
-    //print updated food
-    bl getFood
-    mov w1, w0
-    ldr x0, =foodString
-    bl printf
-
-    //print updated water
-    bl getWater
-    mov w1, w0
-    ldr x0, =waterString
-    bl printf
+    bl printFood
+    bl printWater
 
     mov w0, 0
     ldp x21, x30, [sp], 16
@@ -98,16 +89,10 @@ hunt_health_checked:
     bl setHealth
 
     //print updated health
-    bl getHealth
-    mov w1, w0
-    ldr x0, =healthString
-    bl printf
+    bl printHealth
 
     //print updated energy
-    bl getEnergy
-    mov w1, w0
-    ldr x0, =energyString
-    bl printf
+    bl printEnergy
 
     bl getHealth
     cmp w0, 0
@@ -158,6 +143,23 @@ gatherWater:
     ldr x0, =energyString
     bl printf
 
+    // add 25 water
+    bl getWater
+    add w0, w0, 25
+    cmp w0, 100
+    b.le gatherWater_limit_checked
+    mov w0, 100
+    b gatherWater_limit_checked
+
+gatherWater_limit_checked:
+    bl setWater
+
+    //print final water
+    bl getWater
+    mov w1, w0
+    ldr x0, =waterString
+    bl printf
+
     mov w0, 0
     b gatherWater_end
 
@@ -199,8 +201,20 @@ eat_has_food:
 eat_health_checked:
     bl setHealth
 
+    bl getFood
+    add w0, w0, 25
+    cmp w0, 100
+    b.le eat_food_checked
+    mov w0, 100
+
+eat_food_checked
+    bl setFood
+    bl printFood
+    bl printHealth
+    bl printEnergy
+
     mov w0, 0
-    b eat_end
+    bl eat_end
 
 eat_no_food:
     mov w0, -1
@@ -235,8 +249,20 @@ drinkWater:
 drink_health_checked:
     bl setHealth
 
+    bl getWater
+    add w0, w0, 25
+    cmp w0, 100
+    b.le drink_water_checked
+    mov w0, 100
+
+drink_water_checked
+    bl setWater
+    bl printWater
+    bl printHealth
+    bl printEnergy
+
     mov w0, 0
-    b drink_end
+    bl drink_end
 
 drink_no_water:
     mov w0, -1
@@ -279,10 +305,7 @@ explore:
     bl reduceStats
 
     // print updated energy
-    bl getEnergy
-    mov w1, w0
-    ldr x0, =energyString
-    bl printf
+    bl printEnergy
 
     mov w0, 0
     b explore_end
@@ -334,16 +357,10 @@ build_shelter_limit_checked:
     bl reduceStats
 
     //print updated energy
-    bl getEnergy
-    mov w1, w0
-    ldr x0, =energyString
-    bl printf
+    bl printEnergy
 
     //print updated shelter
-    bl getShelter
-    mov w1, w0
-    ldr x0, =shelterString
-    bl printf
+    bl printShelter
 
     mov w0, 0
     b build_end
