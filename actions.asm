@@ -423,6 +423,7 @@ cook:
     mov w1,1
     bl add_inventory
 
+    bl printEnergy
     mov w0,0
     b cook_end
 
