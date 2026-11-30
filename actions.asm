@@ -197,8 +197,20 @@ eat_has_food:
 eat_health_checked:
     bl setHealth
 
+    bl getFood
+    add w0, w0, 25
+    cmp w0, 100
+    b.le eat_food_checked
+    mov w0, 100
+
+eat_food_checked
+    bl setFood
+    bl printFood
+    bl printHealth
+    bl printEnergy
+
     mov w0, 0
-    b eat_end
+    bl eat_end
 
 eat_no_food:
     mov w0, -1
@@ -234,8 +246,20 @@ drinkWater:
 drink_health_checked:
     bl setHealth
 
+    bl getWater
+    add w0, w0, 25
+    cmp w0, 100
+    b.le drink_water_checked
+    mov w0, 100
+
+drink_water_checked
+    bl setWater
+    bl printWater
+    bl printHealth
+    bl printEnergy
+
     mov w0, 0
-    b drink_end
+    bl drink_end
 
 drink_no_water:
     mov w0, -1
