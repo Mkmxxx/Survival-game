@@ -3,7 +3,7 @@
 .equ    raw_meat, 1
 .equ    berries, 2
 .equ    wood, 3
-.equ    water, 4
+.equ    water_storage, 4
 
 
 // reduce hunger and thirst when performing action
@@ -92,7 +92,6 @@ hunt_low_energy:
     cmp w0, 0
     b.ge hunt_health_checked
     mov w0, 0
-    // error here, if health is 0 should likely end the game
 
 // gain 1 meat if remaining health is greater than 0
 hunt_health_checked:
@@ -121,7 +120,7 @@ hunt_health_checked:
     mov w0, 0
     b hunt_end
 
-hunt_dead
+hunt_dead:
     mov w0, -1
     b hunt_end
 
@@ -144,7 +143,7 @@ gatherWater:
     bl setEnergy
 
     //add 2 water to inventory
-    mov w0, water
+    mov w0, water_storage
     mov w1, 2
     bl add_inventory
 
@@ -159,30 +158,12 @@ gatherWater:
     ldr x0, =energyString
     bl printf
 
-    // add 25 water
-    bl getWater
-    add w0, w0, 25
-    cmp w0, 100
-    b.le gatherWater_limit_checked
-    mov w0, 100
-    b gatherWater_limit_checked
-
-gatherWater_limit_checked:
-    bl setWater
-
-    //print final water
-    bl getWater
-    mov w1, w0
-    ldr x0, =waterString
-    bl printf
-
     mov w0, 0
     b gatherWater_end
 
 gatherWater_low_energy:
     mov w0, -1
     b gatherWater_end
-    \\ error here, this does nothing
 
 gatherWater_end:
     ldp x19, x30, [sp], 16
@@ -224,7 +205,6 @@ eat_health_checked:
 eat_no_food:
     mov w0, -1
     b eat_end
-    // error, does nothing
 
 eat_end:
     ldp x19, x30, [sp], 16
@@ -236,7 +216,7 @@ drinkWater:
     stp x19, x30, [sp, -16]!
 
     // take 1 water
-    mov w0, water
+    mov w0, water_storage
     mov w1, 1
     bl take_inventory
 
@@ -261,7 +241,6 @@ drink_health_checked:
 drink_no_water:
     mov w0, -1
     b drink_end
-    // error, does nothing
 
 drink_end:
     ldp x19, x30, [sp], 16
@@ -311,7 +290,6 @@ explore:
 explore_low_energy:
     mov w0, -1
     b explore_end
-    // error, does nothing
 
 explore_end:
     ldp x19, x30, [sp], 16
@@ -373,7 +351,6 @@ build_shelter_limit_checked:
 build_no_resources:
     mov w0, -1
     b build_end
-    // error, does nothing
 
 build_end:
     ldp x19, x30, [sp], 16
@@ -387,25 +364,24 @@ sleep:
     mov w19, w0
     add w19,w19,20
     cmp w19, 100
-    b.le sleep_checked
-    mov w0, 100
+    b.le sleep_energy
+    mov w19, 100
     b sleep_energy
 
 sleep_energy:
+    mov w0,w19
     bl setEnergy
 
     bl getFood
     mov w19,w0
     sub w19,w19,10
-    cmp w19,0
-    b.le die // not die but decrease health 
+    mov w0,w19
     bl setFood
 
     bl getWater
     mov w19,w0
     sub w19,w19,10
-    cmp w19,0
-    b.le die // not die but decrease health
+    mov w0,w19
     bl setWater
     b sleep_end
 
@@ -416,6 +392,7 @@ sleep_end:
 
 .global cook
 cook:
+    str x30, [sp, -16]!
     mov w0, raw_meat
     mov w1, 1
     bl take_inventory
@@ -427,8 +404,12 @@ cook:
     bl add_inventory
 
     mov w0,0
-    ret
+    b cook_end
 
 no_raw_meat:
     mov w0,-1
+    b cook_end
+
+cook_end:
+    ldr x30, [sp], 16
     ret

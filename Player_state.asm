@@ -19,15 +19,15 @@ energy: .word 100
 strength: .word 100
 speed: .word 100
 
-healthString: .string "Health is %d"
-foodString: .string "Food is %d"
-waterString: .string "Water is %d"
-shelterString: .string "Shelter is %d"
-energyString: .string "Energy is %d"
-strengthString: .string "Strength is %d"
-speedString: .string "Speed is %d"
+healthString: .string "Health is %d\n"
+foodString: .string "Food is %d\n"
+waterString: .string "Water is %d\n"
+shelterString: .string "Shelter is %d\n"
+energyString: .string "Energy is %d\n"
+strengthString: .string "Strength is %d\n"
+speedString: .string "Speed is %d\n"
 
-
+.balign 4
 .text
 .global getHealth
 .global setHealth
@@ -126,57 +126,71 @@ ret
 // print the variables
 
 printHealth:
+str x30, [sp, -16]!
 bl getHealth
 mov w1,w0
 ldr x0,=healthString
 bl printf
+ldr x30, [sp], 16
 mov w0,0
 ret
 
 printFood:
+str x30, [sp, -16]!
 bl getFood
 mov w1,w0
 ldr x0,=foodString
 bl printf
+ldr x30, [sp], 16
 mov w0,0
 ret
 
 printWater:
+str x30, [sp, -16]!
 bl getWater
 mov w1,w0
 ldr x0,=waterString
 bl printf
+ldr x30, [sp], 16
 mov w0,0
 ret
 
 printShelter:
+str x30, [sp, -16]!
 bl getShelter
 mov w1,w0
 ldr x0,=shelterString
 bl printf
+ldr x30, [sp], 16
 mov w0,0
 ret
 
 printEnergy:
+str x30, [sp, -16]!
 bl getEnergy
 mov w1,w0
 ldr x0,=energyString
 bl printf
+ldr x30, [sp], 16
 mov w0,0
 ret
 
 printStrength:
+str x30, [sp, -16]!
 bl getStrength
 mov w1,w0
 ldr x0,=strengthString
 bl printf
+ldr x30, [sp], 16
 mov w0,0
 ret
 
 printSpeed:
+str x30, [sp, -16]!
 bl getSpeed
 mov w1,w0
 ldr x0,=speedString
 bl printf
+ldr x30, [sp], 16
 mov w0,0
 ret
