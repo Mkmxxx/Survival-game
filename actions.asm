@@ -138,16 +138,10 @@ gatherWater:
     bl reduceStats
 
     //print updated energy
-    bl getEnergy
-    mov w1, w0
-    ldr x0, =energyString
-    bl printf
+    bl printEnergy
     
     //print final water
-    bl getWater
-    mov w1, w0
-    ldr x0, =waterString
-    bl printf
+    bl printWater
 
     mov w0, 0
     b gatherWater_end
