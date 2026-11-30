@@ -35,6 +35,7 @@ game_loop:
 actions_loop:
     cmp x21,5
     b.gt check_food
+    bl view_inventory
     ldr x0,=input
     ldr x1,=number
     bl scanf
