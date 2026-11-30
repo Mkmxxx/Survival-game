@@ -10,7 +10,7 @@
 .global reduceStats
 reduceStats:
     stp x19, x20, [sp, -16]!
-    stp x21, x30, [sp, -16]!
+    str x30, [sp, -16]!
 
     mov w19, w0     // save food cost
     mov w20, w1     // save water cost
@@ -39,7 +39,7 @@ reduce_water_checked:
     bl printWater
 
     mov w0, 0
-    ldp x21, x30, [sp], 16
+    ldr x30, [sp], 16
     ldp x19, x20, [sp], 16
     ret
 
@@ -140,9 +140,6 @@ gatherWater:
     //print updated energy
     bl printEnergy
     
-    //print final water
-    bl printWater
-
     mov w0, 0
     b gatherWater_end
 
@@ -190,14 +187,13 @@ eat_health_checked:
     b.le eat_food_checked
     mov w0, 100
 
-eat_food_checked
+eat_food_checked:
     bl setFood
     bl printFood
     bl printHealth
-    bl printEnergy
 
     mov w0, 0
-    bl eat_end
+    b eat_end
 
 eat_no_food:
     mov w0, -1
@@ -238,14 +234,13 @@ drink_health_checked:
     b.le drink_water_checked
     mov w0, 100
 
-drink_water_checked
+drink_water_checked:
     bl setWater
     bl printWater
     bl printHealth
-    bl printEnergy
 
     mov w0, 0
-    bl drink_end
+    b drink_end
 
 drink_no_water:
     mov w0, -1
@@ -395,16 +390,12 @@ sleep_end:
 
 .global cook
 cook:
-    str x30, [sp, -16]!
+    stp x19, x30, [sp, -16]!
     bl getEnergy
     mov w19, w0
     // if less than 5, does not cook
     cmp w19, 5
     b.lt cook_no_energy
-
-    // performs action if player has at least 15 energy
-    sub w0, w19, 5
-    bl setEnergy
 
     // take 1 wood
     mov w0, wood
@@ -416,22 +407,25 @@ cook:
     mov w0, raw_meat
     mov w1, 1
     bl take_inventory
-    
     cmp w0,0
     b.lt no_raw_meat
+
     mov w0, cooked_meat
     mov w1,1
     bl add_inventory
+
+    sub w0, w19, 5
+    bl setEnergy
 
     bl printEnergy
     mov w0,0
     b cook_end
 
-cook_no_energy
+cook_no_energy:
     mov w0,-1
     b cook_end
 
-cook_no_wood
+cook_no_wood:
     mov w0,-1
     b cook_end
 
@@ -440,5 +434,5 @@ no_raw_meat:
     b cook_end
 
 cook_end:
-    ldr x30, [sp], 16
+    ldp x19, x30, [sp], 16
     ret
