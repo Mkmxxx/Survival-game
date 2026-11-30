@@ -5,7 +5,7 @@ number: .word 0
 print_bad_action: .string "The action chosen could not be executed.\n"
 death: .string "Your health has reached 0 so you have died.\n"
 win: .string "Congratulations, you have survived the 30 days with %d health left!\n"
-new_day: .string "\nNew day\n"
+new_day: .string "\nDay %d\n"
 
 
 .global main
@@ -24,6 +24,7 @@ game_loop:
     cmp x20,x19
     b.gt won
     ldr x0,=new_day
+    mov x1,x20
     bl printf
     bl printHealth
     bl printFood
