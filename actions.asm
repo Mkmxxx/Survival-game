@@ -383,6 +383,9 @@ sleep_energy:
     sub w19,w19,10
     mov w0,w19
     bl setWater
+    bl printEnergy
+    bl printFood
+    bl printWater
     b sleep_end
 
 sleep_end:
@@ -393,6 +396,23 @@ sleep_end:
 .global cook
 cook:
     str x30, [sp, -16]!
+    bl getEnergy
+    mov w19, w0
+    // if less than 5, does not cook
+    cmp w19, 5
+    b.lt cook_no_energy
+
+    // performs action if player has at least 15 energy
+    sub w0, w19, 5
+    bl setEnergy
+
+    // take 1 wood
+    mov w0, wood
+    mov w1, 1
+    bl take_inventory
+    cmp w0, 0
+    b.lt cook_no_wood
+
     mov w0, raw_meat
     mov w1, 1
     bl take_inventory
@@ -404,6 +424,14 @@ cook:
     bl add_inventory
 
     mov w0,0
+    b cook_end
+
+cook_no_energy
+    mov w0,-1
+    b cook_end
+
+cook_no_wood
+    mov w0,-1
     b cook_end
 
 no_raw_meat:
