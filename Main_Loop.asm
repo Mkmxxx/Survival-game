@@ -6,6 +6,7 @@ print_bad_action: .string "The action chosen could not be executed.\n"
 death: .string "Your health has reached 0 so you have died.\n"
 win: .string "Congratulations, you have survived the 30 days with %d health left!\n"
 new_day: .string "\nDay %d\n"
+introduction: .string "Hello, this is a 30 day survival game where the player will take 5 actions per day \nto build shelter, eat food, drink water and more. Every 5 days there will be a storm that will harm you if your shelter is not high enough with the storm being worse later in the game.\n If sleep is the action selected it will end the day. Don't let your health reach 0 and have fun.\n"
 
 
 .global main
@@ -15,8 +16,11 @@ main:
     stp x21,x30,[sp,#-16]!
     mov x19,30 // number of days
     mov x20,1 // start day
+    ldr x0,=introduction
+    bl printf
 
 game_loop:
+    bl storm
     bl getHealth
     cmp x0,0
     b.le lose
@@ -161,4 +165,87 @@ end_game:
     ldp x21,x30,[sp],#16
     ldp x19,x20,[sp],#16
     mov x0,#0
+    ret
+
+storm:
+    str x30, [sp, -16]!
+    cmp x20,5
+    b.eq small_storm
+    cmp x20,10
+    b.eq small_storm
+    cmp x20,15
+    b.eq medium_storm
+    cmp x20,20
+    b.eq medium_storm
+    cmp x20,25
+    b.eq large_storm
+    cmp x20,30
+    b.eq large_storm
+    b storm_end
+
+small_storm:
+    bl getShelter
+    cmp x0,35
+    b.lt lose_small
+    sub x0,x0,15
+    bl setShelter
+    b storm_end
+
+lose_small:
+    sub x0,x0,15
+    cmp x0,0
+    b.ge small_shelter_checked
+    mov x0,0
+
+small_shelter_checked:
+    bl setShelter
+    bl getHealth
+    sub x0,x0,15
+    bl setHealth
+    b storm_end
+
+medium_storm:
+    bl getShelter
+    cmp x0,65
+    b.lt lose_medium
+    sub x0,x0,25
+    bl setShelter
+    b storm_end
+
+lose_medium:
+    sub x0,x0,25
+    cmp x0,0
+    b.ge medium_shelter_checked
+    mov x0,0
+
+medium_shelter_checked:
+    bl setShelter
+    bl getHealth
+    sub x0,x0,25
+    bl setHealth
+    b storm_end
+
+large_storm:
+    bl getShelter
+    cmp x0,85
+    b.lt lose_large
+    sub x0,x0,40
+    bl setShelter
+    b storm_end
+
+lose_large:
+    sub x0,x0,40
+    cmp x0,0
+    b.ge large_shelter_checked
+    mov x0,0
+
+large_shelter_checked:
+    bl setShelter
+    bl getHealth
+    sub x0,x0,40
+    bl setHealth
+    b storm_end
+
+storm_end:
+    ldr x30, [sp], 16
     ret
