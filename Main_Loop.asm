@@ -6,7 +6,15 @@ print_bad_action: .string "The action chosen could not be executed.\n"
 death: .string "Your health has reached 0 so you have died.\n"
 win: .string "Congratulations, you have survived the 30 days with %d health left!\n"
 new_day: .string "\nDay %d\n"
-introduction: .string "Hello, this is a 30 day survival game where the player will take 5 actions per day \nto build shelter, eat food, drink water and more. Every 5 days there will be a storm that will harm you if your shelter is not high enough with the storm being worse later in the game.\n If sleep is the action selected it will end the day. Don't let your health reach 0 and have fun.\n"
+introduction: .string "Hello, this is a 30 day survival game where the player will take 5 actions per day to build shelter, eat food, drink water and more. Every 5 days there will be a storm that will harm you if your shelter is not high enough with the storm becoming worse later in the game. Don't let your health reach 0 and have fun.\n\n"
+hunting_print: .string "Hunt: -15 energy, -10 Hunger, -10 Thirst, +3 Raw meat\n"
+gatherWater_print: .string "Gather water: -10 Energy, +2 Water, -5 Hunger\n"
+eat_print: .string "Eat: -1 Cooked meat or -3 Berries, +15 Hunger, +10 Health\n"
+drink_print: .string "Drink: -1 Water, +10 Health, +15 Thirst\n"
+explore_print: .string "Explore: -25 Energy, +3 Wood, +3 Berries, -15 Hunger, -15 Thirst\n"
+build_shelter_print: .string "Build Shelter: -20 Energy, -10 Wood, +20 Shelter, -15 Hunger, -15 Thirst. If the day is 5 or 10 the shelter must be above 35 to take no health damage. If the day is 15 or 20 the shelter must be above 65 to take no health damage. If the day is 25 or 30 the shelter must be above 85 to take no health damage.\n"
+sleep_print: .string "Sleep: +60 Energy, -20 Hunger, -20 Thirst"
+cook_print: .string "Cook: -1 Wood, -1 Raw meat if have wood, -10 Energy\n\n"
 
 
 .global main
@@ -17,6 +25,22 @@ main:
     mov x19,30 // number of days
     mov x20,1 // start day
     ldr x0,=introduction
+    bl printf
+    ldr x0,=hunting_print
+    bl printf
+    ldr x0,=gatherWater_print
+    bl printf
+    ldr x0,=eat_print
+    bl printf
+    ldr x0,=drink_print
+    bl printf
+    ldr x0,=explore_print
+    bl printf
+    ldr x0,=build_shelter_print
+    bl printf
+    ldr x0,=sleep_print
+    bl printf
+    ldr x0,=cook_print
     bl printf
 
 game_loop:
@@ -127,7 +151,12 @@ check_food:
     cmp x0,0
     b.gt check_water
     bl getHealth
-    sub x0,x0,10
+    sub x0,x0,25
+    cmp x0,0
+    b.ge check_food_good
+    mov x0,0
+    b check_food_good
+check_food_good:
     bl setHealth
     b check_water
 check_water:
@@ -135,7 +164,12 @@ check_water:
     cmp x0,0
     b.gt check_health_end
     bl getHealth
-    sub x0,x0,10
+    sub x0,x0,25
+    cmp x0,0
+    b.ge check_water_good
+    mov x0,0
+    b check_water_good
+check_water_good:
     bl setHealth
     b check_health_end
 check_health_end:

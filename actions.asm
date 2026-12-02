@@ -60,8 +60,8 @@ hunt:
     bl setEnergy
 
     // decrease food and water
-    mov w0, 5
-    mov w1, 5
+    mov w0, 10
+    mov w1, 10
     bl reduceStats
 
     // gain 3 meat
@@ -91,9 +91,6 @@ hunt_health_checked:
     //print updated health
     bl printHealth
 
-    //print updated energy
-    bl printEnergy
-
     bl getHealth
     cmp w0, 0
     b.eq hunt_dead
@@ -110,6 +107,8 @@ hunt_dead:
     b hunt_end
 
 hunt_end:
+    //print updated energy
+    bl printEnergy
     ldp x19, x30, [sp], 16
     ret
 
@@ -133,10 +132,16 @@ gatherWater:
     bl add_inventory
 
     //decrease food
-    mov w0, 3
-    mov w1, 0
-    bl reduceStats
-
+    bl getFood
+    sub w0,w0,5
+    cmp w0,0
+    b.ge gatherWater_food_check
+    mov w0,0
+    b gatherWater_food_check
+    
+gatherWater_food_check:
+    bl setFood
+    bl printFood
     //print updated energy
     bl printEnergy
     
@@ -163,16 +168,16 @@ eat:
     cmp w0, 0
     b.eq eat_has_food
 
-    // if no meat in inventory, eat 1 berry
+    // if no meat in inventory, eat 3 berry
     mov w0, berries
-    mov w1, 1
+    mov w1, 3
     bl take_inventory
     cmp w0, 0
     b.lt eat_no_food
 
 eat_has_food:
     bl getHealth
-    add w0, w0, 15
+    add w0, w0, 10
     cmp w0, 100
     b.le eat_health_checked
     mov w0, 100
@@ -182,7 +187,7 @@ eat_health_checked:
     bl setHealth
 
     bl getFood
-    add w0, w0, 25
+    add w0, w0, 15
     cmp w0, 100
     b.le eat_food_checked
     mov w0, 100
@@ -229,7 +234,7 @@ drink_health_checked:
     bl setHealth
 
     bl getWater
-    add w0, w0, 25
+    add w0, w0, 15
     cmp w0, 100
     b.le drink_water_checked
     mov w0, 100
@@ -274,12 +279,12 @@ explore:
 
     // collect 3 berries
     mov w0, berries
-    mov w1, 3
+    mov w1, 2
     bl add_inventory
 
     //decrease food and water
-    mov w0, 10
-    mov w1, 10
+    mov w0, 15
+    mov w1, 15
     bl reduceStats
 
     // print updated energy
@@ -330,8 +335,8 @@ build_shelter_limit_checked:
     bl setShelter
 
     //decrease hunger and thirst
-    mov w0, 10
-    mov w1, 10
+    mov w0, 15
+    mov w1, 15
     bl reduceStats
 
     //print updated energy
@@ -357,7 +362,7 @@ sleep:
 
     bl getEnergy
     mov w19, w0
-    add w19,w19,20
+    add w19,w19,60
     cmp w19, 100
     b.le sleep_energy
     mov w19, 100
@@ -369,21 +374,29 @@ sleep_energy:
 
     bl getFood
     mov w19,w0
-    sub w19,w19,10
+    sub w19,w19,20
     mov w0,w19
-    bl setFood
+    cmp w0,0
+    b.ge sleep_reduce_water
+    mov w0,0
+    b sleep_reduce_water
 
+sleep_reduce_water:
+    bl setFood
     bl getWater
     mov w19,w0
-    sub w19,w19,10
+    sub w19,w19,20
     mov w0,w19
+    cmp w0,0
+    b.ge sleep_end
+    mov w0,0
+    b sleep_end
+
+sleep_end:
     bl setWater
     bl printEnergy
     bl printFood
     bl printWater
-    b sleep_end
-
-sleep_end:
     ldp x19, x30, [sp], 16
     mov w0,0
     ret
@@ -395,7 +408,7 @@ cook:
     mov w19, w0
     // if less than 5, does not cook
     cmp w19, 5
-    b.lt cook_no_energy
+    b.le cook_no_energy
 
     // take 1 wood
     mov w0, wood
@@ -414,7 +427,7 @@ cook:
     mov w1,1
     bl add_inventory
 
-    sub w0, w19, 5
+    sub w0, w19, 10
     bl setEnergy
 
     bl printEnergy
